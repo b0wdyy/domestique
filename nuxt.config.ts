@@ -9,4 +9,11 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
   },
+  runtimeConfig: {
+    strava: {
+      clientId: '',
+      clientSecret: '',
+      redirectUri: '',
+    },
+  },
 })
