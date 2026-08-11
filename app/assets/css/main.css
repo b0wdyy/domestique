@@ -1,0 +1,86 @@
+@import '@fontsource/ibm-plex-sans/latin-300.css';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-300.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+@import 'tailwindcss';
+
+@theme {
+  --color-canvas: #0a0a0c;
+  --color-surface: #0d0d11;
+  --color-surface-raised: #101014;
+  --color-rule: #18181c;
+  --color-track: #22222a;
+  --color-ink: #e9e9ec;
+  --color-ink-strong: #f4f4f6;
+  --color-ink-soft: #c9c9cf;
+  --color-muted: #6a6a73;
+  --color-dim: #55555e;
+  --color-faint: #3e3e46;
+  --color-signal: #ff6b1a;
+  --color-signal-hover: #ff8b4a;
+
+  --font-sans: 'IBM Plex Sans', sans-serif;
+  --font-data: 'IBM Plex Mono', monospace;
+
+  --shadow-signal: 0 0 44px rgb(255 107 26 / 0.42);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: var(--color-canvas);
+  }
+
+  body {
+    min-width: 20rem;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: rgb(255 107 26 / 0.28);
+  }
+}
+
+@layer utilities {
+  .dashboard-enter {
+    animation: dashboard-enter 700ms var(--ease-out-expo) both;
+  }
+}
+
+@keyframes dashboard-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-enter {
+    animation: none;
+  }
+}
