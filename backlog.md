@@ -27,9 +27,15 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
 
 ## Epic 1 — Fundament & Auth
 
-- [ ] Nuxt project opzetten (Tailwind, Pinia, ESLint)
-- [ ] Strava API-app aanmaken (Single Player Mode), client ID/secret in `.env`
+- [x] Nuxt project opzetten (Tailwind, ESLint) — Pinia bewust uitgesteld, `useState()` volstaat voorlopig
+- [x] Strava API-app aanmaken (Single Player Mode), client ID/secret in `.env`
 - [ ] OAuth-flow: login → Strava consent → callback route
+  - [x] `runtimeConfig.strava` gevoed uit `NUXT_STRAVA_*`
+  - [x] `/api/auth/login` → redirect naar Strava consent (scope `activity:read_all`)
+  - [ ] `state`-parameter + cookie (CSRF-bescherming) ← **hier gebleven**
+  - [ ] `/api/auth/callback`: query uitlezen, state valideren, `access_denied` afhandelen
+  - [ ] Token-exchange: `code` → access/refresh token
+  - [ ] `connect.vue` koppelen aan de echte flow (doet nu een nep-`setTimeout`)
 - [ ] Tokens opslaan in Supabase, automatische refresh vóór elke API-call
 
 ## Epic 2 — Data ophalen & opslaan
@@ -75,6 +81,13 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
 - [ ] Export/deel-functie
 
 ---
+
+## Tech debt
+
+- [ ] Opstart-validatie voor verplichte runtimeConfig-waarden (Nitro-plugin, "fail fast" bij lege config)
+- [ ] `server/api/auth/.gitkeep` verwijderen (map heeft nu echte inhoud)
+- [ ] Strava base URL wijzigt naar `api-v3.strava.com` vanaf jan 2027
+- [ ] `clientId` wordt door destr als `number` getypeerd; nu opgelost met `String()` op de gebruiksplek — overweeg module-augmentatie als dit vaker terugkomt
 
 ## Volgorde-advies
 
