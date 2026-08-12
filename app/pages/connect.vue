@@ -6,14 +6,8 @@ useSeoMeta({
   title: 'Verbind Strava · Domestique',
 })
 
-const connecting = ref(false)
-
 async function connectToStrava() {
-  if (connecting.value) return
-
-  connecting.value = true
-  await new Promise((resolve) => setTimeout(resolve, 650))
-  await navigateTo('/')
+  await navigateTo('/api/auth/login')
 }
 </script>
 
@@ -33,19 +27,12 @@ async function connectToStrava() {
         </p>
 
         <div class="provider-list">
-          <button
-            type="button"
-            class="provider-row"
-            :disabled="connecting"
-            @click="connectToStrava"
-          >
+          <button type="button" class="provider-row" @click="connectToStrava">
             <span class="provider-info">
               <span class="provider-name">Strava</span>
               <span class="provider-scope"> Activiteiten · vermogen · hartslag · GPS </span>
             </span>
-            <span class="provider-action">
-              {{ connecting ? 'Verbinden…' : 'Verbind →' }}
-            </span>
+            <span class="provider-action"> Verbind → </span>
           </button>
         </div>
 
