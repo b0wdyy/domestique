@@ -32,11 +32,11 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
 - [ ] OAuth-flow: login → Strava consent → callback route
   - [x] `runtimeConfig.strava` gevoed uit `NUXT_STRAVA_*`
   - [x] `/api/auth/login` → redirect naar Strava consent (scope `activity:read_all`)
-  - [ ] `state`-parameter + cookie (CSRF-bescherming) ← **hier gebleven**
-  - [ ] `/api/auth/callback`: query uitlezen, state valideren, `access_denied` afhandelen
-  - [ ] Token-exchange: `code` → access/refresh token
+  - [x] `state`-parameter + cookie (CSRF-bescherming)
+  - [x] `/api/auth/callback`: query uitlezen, state valideren, `access_denied` afhandelen
+  - [x] Token-exchange: `code` → access/refresh token
   - [ ] `connect.vue` koppelen aan de echte flow (doet nu een nep-`setTimeout`)
-- [ ] Tokens opslaan in Supabase, automatische refresh vóór elke API-call
+- [ ] Tokens opslaan in Supabase, automatische refresh vóór elke API-call ← **hier gebleven**
 
 ## Epic 2 — Data ophalen & opslaan
 

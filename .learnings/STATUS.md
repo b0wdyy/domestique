@@ -1,6 +1,6 @@
 # Waar we gebleven zijn
 
-_Laatst bijgewerkt: 12 augustus 2026_
+_Laatst bijgewerkt: 13 augustus 2026_
 
 ## Actief: Epic 1 — Fundament & Auth
 
@@ -9,51 +9,46 @@ _Laatst bijgewerkt: 12 augustus 2026_
 | Nuxt opzetten (Tailwind, ESLint)                 | ✅ (Pinia bewust uitgesteld)  |
 | Strava API-app + client ID/secret in `.env`      | ✅ zie `01-...md`             |
 | OAuth: login → consent                           | ✅ zie `02-...md`             |
-| OAuth: callback + `state`-validatie              | 🔨 **hier gebleven**          |
-| Token-exchange (code → access/refresh token)     | ⬜                            |
-| Tokens opslaan in Supabase + auto-refresh        | ⬜                            |
+| OAuth: `state`-cookie in login-route             | ✅ zie `03-...md`             |
+| OAuth: callback-route + `state`-validatie        | ✅ zie `04-...md`             |
+| Token-exchange (code → access/refresh token)     | ✅ zie `05-...md`             |
+| Tokens opslaan in Supabase + auto-refresh        | 🔨 **hier gebleven**          |
 
 ## Wat er werkt
 
-- `server/api/auth/login/index.get.ts` → redirect naar Strava's toestemmingsscherm.
-  Scope `activity:read_all`, URL gebouwd met `new URL()` + `searchParams`.
-- `runtimeConfig.strava` = `{ clientId, clientSecret, redirectUri }`, alle defaults leeg,
-  gevoed uit `NUXT_STRAVA_*` in `.env`.
-- Handmatig getest: `/api/auth/login` in de browser → Strava-scherm verschijnt.
+- `server/api/auth/login/index.get.ts` → redirect naar Strava-consent, mét
+  `state` in cookie (`httpOnly`, `sameSite: lax`, `path: /api/auth`, 10 min) én URL.
+- `server/api/auth/callback/index.get.ts` → volledige afhandelketen:
+  state-validatie (403, nonce altijd verbruikt) → cancel (`/connect`) →
+  code-check → scope-check (`/connect?error=wrong_scopes`) → token-exchange
+  (4xx door / 5xx+netwerk → 502 / rest → 500; details alleen server-side gelogd).
+- Volledig getest: normale flow, cancel, nepstate (curl), kaal incognito,
+  vinkje-uit-scope, nepcode (curl), herhaalde callback.
+- Tokens worden nog alléén server-side gelogd — opslaan is de volgende taak.
 
-## Volgende stap (stap 4) — opdracht in het kort
+## ⚠️ Eerste minuut morgen
 
-**Doel:** callback-route die bewijst dat de redirect hoort bij een flow die jij startte.
+`connect.vue` is (eigen initiatief) gewired naar `/api/auth/login` via
+`navigateTo('/api/auth/login')` — **nog niet in de browser getest**. Vermoeden:
+Vue Router kent die route niet en faalt client-side. Zo ja: zoek in de
+Nuxt-docs bij `navigateTo` de optie voor niet-Vue-bestemmingen.
 
-Waartegen `state` beschermt: een aanvaller laat jou zijn `code` inwisselen, waardoor _zijn_
-Strava-account aan _jouw_ sessie hangt (OAuth login-CSRF).
+## Volgende stap (stap 6) — tokens opslaan in Supabase, opdracht in het kort
 
-In de **login-route**:
+**Doel:** tokens uit de callback persistent maken, als opstap naar auto-refresh.
 
-1. Genereer een cryptografisch random waarde (geen `Math.random()` — zoek op waarom)
-2. `setCookie(event, ...)` — beslis bewust over elke vlag:
-   - `httpOnly` — moet browser-JS erbij kunnen?
-   - `sameSite` — ⚠️ de subtiele: Strava redirect vanaf een ánder domein. Welke waarde laat
-     de cookie overleven, welke laat hem stilzwijgend verdwijnen?
-   - `secure` — nu op http://localhost; wat wil je in productie?
-   - `maxAge` — hoe lang mag iemand over een toestemmingsscherm doen?
-3. Diezelfde waarde als `state` in de authorize-URL
+1. Supabase-project aanmaken; begrijp het verschil tussen de **anon key** en de
+   **service_role key** — welke hoort waar, en waarom mag service_role alléén
+   server-side? (zelfde redenering als `clientSecret`)
+2. Keys via `runtimeConfig` uit `.env` (patroon van `NUXT_STRAVA_*` herhalen)
+3. Tabelontwerp: welke kolommen heb je minimaal nodig?
+   (denk: athlete id, access token, refresh token, expires_at, timestamps)
+4. Keuze: `@supabase/supabase-js` rechtstreeks in server routes, of de
+   `@nuxtjs/supabase`-module — onderzoek beide, kies bewust
+5. In de callback: `console.log` vervangen door een upsert
+6. Auto-refresh komt daarná als eigen stapje (aparte helper, `expires_at`-check)
 
-In de **callback-route** (pad exact volgens `NUXT_STRAVA_REDIRECT_URI`):
-
-4. Query uitlezen (grep `nitro-imports.d.ts` op `query`)
-5. Afhandelen in deze volgorde:
-   - `error=access_denied` → gebruiker weigerde; normale uitkomst, geen crash
-   - `state` uit query moet matchen met cookie; ontbreekt of mismatch → `createError({...})`
-   - cookie opruimen na gebruik (eenmalig)
-6. **Nog geen token-exchange.** Alleen aantonen dat de `code` binnen is.
-
-**Drie tests:**
-
-- Normale flow → landt op callback met geldige code
-- "Cancel" op Strava → nette afhandeling
-- `/api/auth/callback?code=test&state=onzin` rechtstreeks aanroepen → **moet falen**.
-  Slaagt dit, dan werkt je beveiliging niet.
+**Nog niet:** activiteiten ophalen (Epic 2) en `connect.vue` wiren.
 
 ## Open tech debt
 
