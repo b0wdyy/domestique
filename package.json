@@ -25,6 +25,7 @@
     "@fontsource/ibm-plex-sans": "^5.2.7",
     "@nuxt/eslint": "^1.16.0",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.2.0",
     "eslint": "^10.8.0",
     "prettier": "^3.9.6",
     "tailwindcss": "^4.3.3",
