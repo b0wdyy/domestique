@@ -5,10 +5,6 @@ useSeoMeta({
   description: 'Verbind Strava om je trainingsdata in Domestique te laden.',
   title: 'Verbind Strava · Domestique',
 })
-
-async function connectToStrava() {
-  await navigateTo('/api/auth/login')
-}
 </script>
 
 <template>
@@ -21,19 +17,21 @@ async function connectToStrava() {
         <h1 id="connect-title" class="connect-title">
           Verbind je Strava-account om je trainingsdata te laden.
         </h1>
+
         <p class="connect-copy">
           Dit dashboard rekent zelf niets uit zonder bron: CTL, ATL, vorm en TSS worden berekend uit
           je Strava-activiteiten met vermogensdata.
         </p>
 
         <div class="provider-list">
-          <button type="button" class="provider-row" @click="connectToStrava">
+          <a href="/api/auth/login" class="provider-row">
             <span class="provider-info">
               <span class="provider-name">Strava</span>
               <span class="provider-scope"> Activiteiten · vermogen · hartslag · GPS </span>
             </span>
+
             <span class="provider-action"> Verbind → </span>
-          </button>
+          </a>
         </div>
 
         <div class="connection-status">
@@ -118,18 +116,12 @@ async function connectToStrava() {
 
 .provider-row {
   display: flex;
-  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin: 0;
   padding: 20px 4px;
-  border: 0;
   background: #0a0a0c;
   color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
   transition: background-color 160ms ease;
 }
 
@@ -141,10 +133,6 @@ async function connectToStrava() {
 .provider-row:focus-visible {
   outline: 1px solid #ff6b1a;
   outline-offset: 2px;
-}
-
-.provider-row:disabled {
-  cursor: wait;
 }
 
 .provider-info {

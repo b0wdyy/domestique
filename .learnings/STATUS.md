@@ -1,59 +1,80 @@
 # Waar we gebleven zijn
 
-_Laatst bijgewerkt: 13 augustus 2026_
+_Laatst bijgewerkt: 19 augustus 2026_
 
 ## Actief: Epic 1 — Fundament & Auth
 
-| Taak                                            | Status                        |
-| ----------------------------------------------- | ----------------------------- |
-| Nuxt opzetten (Tailwind, ESLint)                 | ✅ (Pinia bewust uitgesteld)  |
-| Strava API-app + client ID/secret in `.env`      | ✅ zie `01-...md`             |
-| OAuth: login → consent                           | ✅ zie `02-...md`             |
-| OAuth: `state`-cookie in login-route             | ✅ zie `03-...md`             |
-| OAuth: callback-route + `state`-validatie        | ✅ zie `04-...md`             |
-| Token-exchange (code → access/refresh token)     | ✅ zie `05-...md`             |
-| Tokens opslaan in Supabase + auto-refresh        | 🔨 **hier gebleven**          |
+| Taak                                        | Status                       |
+| ------------------------------------------- | ---------------------------- |
+| Nuxt opzetten (Tailwind, ESLint)            | ✅ (Pinia bewust uitgesteld) |
+| Strava API-app + client ID/secret in `.env` | ✅ zie `01-...md`            |
+| OAuth: login → consent                      | ✅ zie `02-...md`            |
+| OAuth: `state`-cookie in login-route        | ✅ zie `03-...md`            |
+| OAuth: callback-route + `state`-validatie   | ✅ zie `04-...md`            |
+| Token-exchange (code → access/refresh)      | ✅ zie `05-...md`            |
+| `connect.vue` op de echte flow              | ✅ zie `06-...md`            |
+| Supabase: project, tabel, RLS, migraties    | ✅ zie `07-...md`            |
+| Supabase-client in Nitro                    | 🔨 **hier gebleven**         |
+| Upsert in de callback                       | ⬜ nog niet begonnen         |
+| Auto-refresh vóór elke API-call             | ⬜ nog niet begonnen         |
 
 ## Wat er werkt
 
-- `server/api/auth/login/index.get.ts` → redirect naar Strava-consent, mét
-  `state` in cookie (`httpOnly`, `sameSite: lax`, `path: /api/auth`, 10 min) én URL.
-- `server/api/auth/callback/index.get.ts` → volledige afhandelketen:
-  state-validatie (403, nonce altijd verbruikt) → cancel (`/connect`) →
-  code-check → scope-check (`/connect?error=wrong_scopes`) → token-exchange
-  (4xx door / 5xx+netwerk → 502 / rest → 500; details alleen server-side gelogd).
-- Volledig getest: normale flow, cancel, nepstate (curl), kaal incognito,
-  vinkje-uit-scope, nepcode (curl), herhaalde callback.
-- Tokens worden nog alléén server-side gelogd — opslaan is de volgende taak.
+- **OAuth end-to-end klikbaar.** `/connect` → Strava consent → callback met
+  state-validatie, scope-check en token-exchange. Tokens worden nog alleen
+  server-side gelogd.
+- **Supabase staat.** Tabel `athlete_tokens` (RLS aan, nul policies, GRANTs
+  ingetrokken voor `anon`/`authenticated`), `updated_at`-trigger,
+  `rls_auto_enable` event trigger als vangnet.
+- **Migraties in de repo**, beide gepusht:
+  - `20260813205804_remote_schema.sql` — baseline, opgeschoond uit `db pull`
+  - `20260813210423_harden_athlete_tokens.sql` — `created_at` not null,
+    `search_path` op de triggerfunctie, `revoke all … from anon, authenticated`
+- **`@supabase/supabase-js`** geïnstalleerd (bewust géén `@nuxtjs/supabase`,
+  redenering in `07-...md`).
+- **`runtimeConfig.supabase`** = `{ projectUrl, secretKey }`, gevoed uit
+  `NUXT_SUPABASE_*`. Beide private — de browser praat nooit met Supabase.
 
 ## ⚠️ Eerste minuut morgen
 
-`connect.vue` is (eigen initiatief) gewired naar `/api/auth/login` via
-`navigateTo('/api/auth/login')` — **nog niet in de browser getest**. Vermoeden:
-Vue Router kent die route niet en faalt client-side. Zo ja: zoek in de
-Nuxt-docs bij `navigateTo` de optie voor niet-Vue-bestemmingen.
+`server/utils/supabase.ts` staat er, maar er zijn **drie punten open** uit de
+review. Pak die eerst, het zijn kleine dingen:
 
-## Volgende stap (stap 6) — tokens opslaan in Supabase, opdracht in het kort
+1. **`createError('Invalid credentials')`** — misleidende boodschap. De
+   gebruiker deed niets fout; de sérver mist config. Welke statuscode hoort
+   hierbij (herlees de 4xx/5xx-redenering in `05-...md`), en wat doet
+   `createError` met alleen een string?
+2. **Het type liegt.** `let client: SupabaseClient` is `undefined` vóór de
+   eerste aanroep. TS controleert dit niet bij een module-level `let`, dus de
+   garantie klopt niet. Laat de tweede toestand toe in het type en check of
+   `if (!client)` nog correct narrowt.
+3. **De naam.** `createSupabaseClient` maakt bij de tweede aanroep niets. Kies
+   een naam die beschrijft wat er echt gebeurt (kijk naar Nuxt/Nitro-conventies
+   voor "geef me het gedeelde exemplaar").
 
-**Doel:** tokens uit de callback persistent maken, als opstap naar auto-refresh.
+## Daarna: de upsert
 
-1. Supabase-project aanmaken; begrijp het verschil tussen de **anon key** en de
-   **service_role key** — welke hoort waar, en waarom mag service_role alléén
-   server-side? (zelfde redenering als `clientSecret`)
-2. Keys via `runtimeConfig` uit `.env` (patroon van `NUXT_STRAVA_*` herhalen)
-3. Tabelontwerp: welke kolommen heb je minimaal nodig?
-   (denk: athlete id, access token, refresh token, expires_at, timestamps)
-4. Keuze: `@supabase/supabase-js` rechtstreeks in server routes, of de
-   `@nuxtjs/supabase`-module — onderzoek beide, kies bewust
-5. In de callback: `console.log` vervangen door een upsert
-6. Auto-refresh komt daarná als eigen stapje (aparte helper, `expires_at`-check)
+1. In `server/api/auth/callback/index.get.ts` de `console.log` vervangen door
+   een upsert op `athlete_tokens`.
+2. Let op de conversie: Strava's `expires_at` is Unix-**seconden**,
+   `new Date()` verwacht **milliseconden**. Factor 1000.
+3. `athlete_id` komt uit de token-response (zie `05-...md`).
+4. Wat doe je als de upsert faalt? De tokens zijn dan al opgehaald en de `code`
+   is verbruikt — de gebruiker kan niet zomaar opnieuw. Denk na over het
+   foutpad vóór je het happy path af hebt.
+5. Verifieer in het Supabase-dashboard dat de rij er staat, en doe de flow
+   daarna nog een keer: wordt er geüpdatet in plaats van een tweede rij
+   aangemaakt? Beweegt `updated_at` mee terwijl `created_at` stil blijft?
 
-**Nog niet:** activiteiten ophalen (Epic 2) en `connect.vue` wiren.
+**Daarna pas** auto-refresh (aparte helper, `expires_at`-check).
+**Nog niet:** activiteiten ophalen (Epic 2).
 
 ## Open tech debt
 
-- Opstart-validatie die faalt bij lege verplichte config (Nitro-plugin, "fail fast")
+- Opstart-validatie die faalt bij lege verplichte config (Nitro-plugin, "fail
+  fast") — nu klaagt `supabase.ts` pas als iemand de route aanroept
 - `server/api/auth/.gitkeep` mag weg
-- `app/pages/connect.vue` doet nog een nep-`setTimeout`; moet naar `/api/auth/login` wijzen
-  (let op: client-side `navigateTo` naar een server-route werkt niet zomaar)
+- `connect.vue` gebruikt losse hex-kleuren terwijl `main.css` al theme-tokens heeft
+- `connect.vue`: `min-width: 1320px` geeft horizontale scroll tussen ~768–1400px
+- `connect.vue`: accessible name van de Strava-link plakt naam + scope + pijl aaneen
 - Strava base URL wordt `api-v3.strava.com` vanaf jan 2027

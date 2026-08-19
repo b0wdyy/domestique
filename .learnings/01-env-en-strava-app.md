@@ -13,11 +13,11 @@ _Epic 1, taak: "Strava API-app aanmaken, client ID/secret in `.env`" — afgeron
 
 Drie, en ze komen niet uit dezelfde bron:
 
-| Variabele                   | Herkomst        | Geheim? |
-| --------------------------- | --------------- | ------- |
-| `NUXT_STRAVA_CLIENT_ID`     | Strava          | nee     |
-| `NUXT_STRAVA_CLIENT_SECRET` | Strava          | **ja**  |
-| `NUXT_STRAVA_REDIRECT_URI`  | zelf gekozen    | nee     |
+| Variabele                   | Herkomst     | Geheim? |
+| --------------------------- | ------------ | ------- |
+| `NUXT_STRAVA_CLIENT_ID`     | Strava       | nee     |
+| `NUXT_STRAVA_CLIENT_SECRET` | Strava       | **ja**  |
+| `NUXT_STRAVA_REDIRECT_URI`  | zelf gekozen | nee     |
 
 De redirect URI is `http://localhost:3000/api/auth/callback`. Die waarde heb je op twee
 momenten nodig — bij de redirect náár Strava én bij de token-exchange — en Strava vergelijkt

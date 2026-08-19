@@ -15,5 +15,9 @@ export default defineNuxtConfig({
       clientSecret: '',
       redirectUri: '',
     },
+    supabase: {
+      projectUrl: '',
+      secretKey: '',
+    },
   },
 })

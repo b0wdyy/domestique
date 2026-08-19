@@ -35,8 +35,15 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
   - [x] `state`-parameter + cookie (CSRF-bescherming)
   - [x] `/api/auth/callback`: query uitlezen, state valideren, `access_denied` afhandelen
   - [x] Token-exchange: `code` → access/refresh token
-  - [ ] `connect.vue` koppelen aan de echte flow (doet nu een nep-`setTimeout`)
-- [ ] Tokens opslaan in Supabase, automatische refresh vóór elke API-call ← **hier gebleven**
+  - [x] `connect.vue` koppelen aan de echte flow — `<a href>` i.p.v. button+`navigateTo` (zie `.learnings/06-...md`)
+- [ ] Tokens opslaan in Supabase, automatische refresh vóór elke API-call
+  - [x] Supabase-project + keys in `runtimeConfig` (`NUXT_SUPABASE_*`, beide private)
+  - [x] Tabel `athlete_tokens` + `updated_at`-trigger, RLS aan zonder policies, GRANTs ingetrokken
+  - [x] Migraties in de repo (`supabase/migrations/`), CLI gelinkt
+  - [x] Keuze `@supabase/supabase-js` boven `@nuxtjs/supabase` (zie `.learnings/07-...md`)
+  - [ ] `server/utils/supabase.ts` afronden (statuscode, type-nullability, naamgeving) ← **hier gebleven**
+  - [ ] Upsert in de callback i.p.v. `console.log` (let op: `expires_at` in seconden → ms)
+  - [ ] Auto-refresh-helper met `expires_at`-check
 
 ## Epic 2 — Data ophalen & opslaan
 
@@ -86,6 +93,9 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
 
 - [ ] Opstart-validatie voor verplichte runtimeConfig-waarden (Nitro-plugin, "fail fast" bij lege config)
 - [ ] `server/api/auth/.gitkeep` verwijderen (map heeft nu echte inhoud)
+- [ ] `connect.vue` gebruikt hardgecodeerde hex-kleuren terwijl `main.css` al theme-tokens definieert (`--color-canvas`, `--color-signal`, …)
+- [ ] `connect.vue`: `.connect-shell { min-width: 1320px }` wordt pas gereset op `max-width: 767px` → horizontale scroll tussen ~768px en ~1400px (tablet/split-screen/kleine laptop)
+- [ ] `connect.vue`: accessible name van de Strava-link plakt naam + scope + "Verbind →" aan elkaar; pijlglyph wordt door sommige screenreaders letterlijk voorgelezen
 - [ ] Strava base URL wijzigt naar `api-v3.strava.com` vanaf jan 2027
 - [ ] `clientId` wordt door destr als `number` getypeerd; nu opgelost met `String()` op de gebruiksplek — overweeg module-augmentatie als dit vaker terugkomt
 

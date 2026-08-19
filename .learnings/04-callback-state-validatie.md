@@ -33,9 +33,9 @@ ontbreken óf mismatch), en ruimt de cookie op na gebruik. Token-exchange volgt.
 
 ## Testmatrix (alle vier groen)
 
-| Test                                        | Verwacht           |
-| ------------------------------------------- | ------------------ |
-| Normale flow                                | `{ ok: true }`     |
-| Cancel op consent-scherm                    | redirect `/connect`|
-| `?code=test&state=onzin`                    | 403                |
-| Kaal verzoek, incognito (geen cookie/query) | 403                |
+| Test                                        | Verwacht            |
+| ------------------------------------------- | ------------------- |
+| Normale flow                                | `{ ok: true }`      |
+| Cancel op consent-scherm                    | redirect `/connect` |
+| `?code=test&state=onzin`                    | 403                 |
+| Kaal verzoek, incognito (geen cookie/query) | 403                 |

@@ -57,8 +57,8 @@ niet-FetchError → 500.
 
 ## Tests (groen)
 
-| Test                                  | Resultaat                        |
-| ------------------------------------- | -------------------------------- |
-| Echte flow                            | `{ ok: true }`, tokens in server-log |
-| Nepcode via curl (state gefixeerd)    | 400 + generieke message          |
-| Herhaalde callback na succes          | 403 (nonce al verbruikt)         |
+| Test                               | Resultaat                            |
+| ---------------------------------- | ------------------------------------ |
+| Echte flow                         | `{ ok: true }`, tokens in server-log |
+| Nepcode via curl (state gefixeerd) | 400 + generieke message              |
+| Herhaalde callback na succes       | 403 (nonce al verbruikt)             |
