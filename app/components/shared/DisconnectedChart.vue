@@ -59,8 +59,8 @@ for (let value = gridStep; value < maxLoad; value += gridStep) gridLines.push(y(
 </script>
 
 <template>
-  <div class="disconnected-chart" aria-hidden="true">
-    <svg viewBox="0 0 900 300" class="disconnected-chart__graphic">
+  <div class="relative" aria-hidden="true">
+    <svg viewBox="0 0 900 300" class="block w-full opacity-40">
       <line
         v-for="lineY in gridLines"
         :key="lineY"
@@ -75,40 +75,10 @@ for (let value = gridStep; value < maxLoad; value += gridStep) gridLines.push(y(
       <path :d="ctlPath" fill="none" stroke="#5a3a22" stroke-width="1.5" />
     </svg>
 
-    <div class="disconnected-chart__label">
+    <div
+      class="absolute inset-0 flex items-center justify-center font-data text-[9px] tracking-[0.24em] text-muted uppercase md:text-[10.5px] md:tracking-[0.3em]"
+    >
       <span>Geen data — niet verbonden</span>
     </div>
   </div>
 </template>
-
-<style scoped>
-.disconnected-chart {
-  position: relative;
-}
-
-.disconnected-chart__graphic {
-  display: block;
-  width: 100%;
-  opacity: 0.4;
-}
-
-.disconnected-chart__label {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6a6a73;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-}
-
-@media (max-width: 767px) {
-  .disconnected-chart__label {
-    font-size: 9px;
-    letter-spacing: 0.24em;
-  }
-}
-</style>
