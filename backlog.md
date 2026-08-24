@@ -93,8 +93,8 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
 
 - [ ] Opstart-validatie voor verplichte runtimeConfig-waarden (Nitro-plugin, "fail fast" bij lege config)
 - [ ] `server/api/auth/.gitkeep` verwijderen (map heeft nu echte inhoud)
-- [ ] `connect.vue` gebruikt hardgecodeerde hex-kleuren terwijl `main.css` al theme-tokens definieert (`--color-canvas`, `--color-signal`, …)
-- [ ] `connect.vue`: `.connect-shell { min-width: 1320px }` wordt pas gereset op `max-width: 767px` → horizontale scroll tussen ~768px en ~1400px (tablet/split-screen/kleine laptop)
+- [ ] Vier hexes zonder token in `@theme` (`#f2f2f5`, `#ededf0`, `#33333b`, `#44444c`) — tokens toevoegen of naar het dichtstbijzijnde bestaande token mappen (rest is gemigreerd in PR #1)
+- [ ] `connect.vue`: `md:min-w-[1320px]` geeft horizontale scroll tussen ~768px en ~1320px (tablet/split-screen/kleine laptop)
 - [ ] `connect.vue`: accessible name van de Strava-link plakt naam + scope + "Verbind →" aan elkaar; pijlglyph wordt door sommige screenreaders letterlijk voorgelezen
 - [ ] Strava base URL wijzigt naar `api-v3.strava.com` vanaf jan 2027
 - [ ] `clientId` wordt door destr als `number` getypeerd; nu opgelost met `String()` op de gebruiksplek — overweeg module-augmentatie als dit vaker terugkomt

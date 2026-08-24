@@ -34,6 +34,9 @@ _Laatst bijgewerkt: 19 augustus 2026_
   redenering in `07-...md`).
 - **`runtimeConfig.supabase`** = `{ projectUrl, secretKey }`, gevoed uit
   `NUXT_SUPABASE_*`. Beide private — de browser praat nooit met Supabase.
+- **Styling op Tailwind-utilities** (PR #1): scoped `<style>`-blokken weg uit
+  `connect.vue`, `DisconnectedChart` en `PmcChart`; kleuren via de tokens uit
+  `@theme`. Nog niet visueel nagelopen in de browser.
 
 ## ⚠️ Eerste minuut morgen
 
@@ -74,7 +77,7 @@ review. Pak die eerst, het zijn kleine dingen:
 - Opstart-validatie die faalt bij lege verplichte config (Nitro-plugin, "fail
   fast") — nu klaagt `supabase.ts` pas als iemand de route aanroept
 - `server/api/auth/.gitkeep` mag weg
-- `connect.vue` gebruikt losse hex-kleuren terwijl `main.css` al theme-tokens heeft
-- `connect.vue`: `min-width: 1320px` geeft horizontale scroll tussen ~768–1400px
+- Vier hexes zonder token in `@theme` (`#f2f2f5`, `#ededf0`, `#33333b`, `#44444c`)
+- `connect.vue`: `md:min-w-[1320px]` geeft horizontale scroll tussen ~768–1320px
 - `connect.vue`: accessible name van de Strava-link plakt naam + scope + pijl aaneen
 - Strava base URL wordt `api-v3.strava.com` vanaf jan 2027
