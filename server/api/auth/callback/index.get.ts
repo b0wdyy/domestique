@@ -1,4 +1,5 @@
 import { FetchError } from 'ofetch'
+import { upsertAthlete } from '~~/server/repositories/athlete.repository'
 
 export default defineEventHandler(async (event) => {
   const { error, state, code, scope } = getQuery(event)
@@ -27,15 +28,11 @@ export default defineEventHandler(async (event) => {
   const scopeArray = typeof scope === 'string' ? scope.split(',') : []
 
   if (!scopeArray.includes('activity:read_all')) {
-    return await sendRedirect(event, '/connect?error=wrong_scopes', 302)
+    return await sendRedirect(event, '/connect?error=wrong_scopes')
   }
 
   try {
-    const { access_token, refresh_token, expires_at } = await $fetch<{
-      access_token: string
-      refresh_token: string
-      expires_at: number
-    }>('https://www.strava.com/oauth/token', {
+    const response = await $fetch<TokenResponse>('https://www.strava.com/oauth/token', {
       method: 'POST',
       body: {
         code,
@@ -45,11 +42,9 @@ export default defineEventHandler(async (event) => {
       },
     })
 
-    console.log({ access_token, refresh_token, expires_at })
+    await upsertAthlete(response)
 
-    return {
-      ok: true,
-    }
+    return await sendRedirect(event, '/')
   } catch (err) {
     if (err instanceof FetchError) {
       console.error(err.data)

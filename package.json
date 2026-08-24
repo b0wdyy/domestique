@@ -10,12 +10,14 @@
     "generate": "nuxt generate",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "types": "nuxt prepare",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.3",
+    "date-fns": "^4.4.0",
     "echarts": "^6.1.0",
     "nuxt": "^4.5.2",
     "vue": "^3.5.40",

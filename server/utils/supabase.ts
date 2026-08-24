@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@supabase/supabase-js'
 
-let client: SupabaseClient | undefined
+let client: SupabaseClient<Database> | undefined
 
 export function useSupabaseClient() {
   const {
@@ -9,7 +9,7 @@ export function useSupabaseClient() {
   } = useRuntimeConfig()
 
   if (!client) {
-    client = createClient(projectUrl, secretKey)
+    client = createClient<Database>(projectUrl, secretKey)
   }
 
   return client
