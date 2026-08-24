@@ -128,14 +128,20 @@ function formatTooltip(params: unknown) {
   const date = sample.label.toUpperCase()
   const tsb = `${sample.tsb > 0 ? '+' : ''}${sample.tsb}`
 
+  const dateClass = 'mb-2 font-data text-[9px] tracking-[0.18em] text-muted uppercase'
+  const valuesClass = 'grid grid-cols-[repeat(4,auto)] gap-3'
+  const rowClass = 'flex items-center gap-[5px] font-data text-[10px] text-muted'
+  const dotClass = 'h-1 w-1'
+  const valueClass = 'font-medium text-[#ededf0]'
+
   return `
-    <div class="pmc-tooltip">
-      <div class="pmc-tooltip__date">${date}</div>
-      <div class="pmc-tooltip__values">
-        <span><i style="background:#ff6b1a"></i>CTL <b>${Math.round(sample.ctl)}</b></span>
-        <span><i style="background:#8e8e99"></i>ATL <b>${Math.round(sample.atl)}</b></span>
-        <span><i style="background:#c9c9cf"></i>TSB <b>${tsb}</b></span>
-        <span><i style="background:#44444c"></i>TSS <b>${sample.tss}</b></span>
+    <div>
+      <div class="${dateClass}">${date}</div>
+      <div class="${valuesClass}">
+        <span class="${rowClass}"><i class="${dotClass}" style="background:#ff6b1a"></i>CTL <b class="${valueClass}">${Math.round(sample.ctl)}</b></span>
+        <span class="${rowClass}"><i class="${dotClass}" style="background:#8e8e99"></i>ATL <b class="${valueClass}">${Math.round(sample.atl)}</b></span>
+        <span class="${rowClass}"><i class="${dotClass}" style="background:#c9c9cf"></i>TSB <b class="${valueClass}">${tsb}</b></span>
+        <span class="${rowClass}"><i class="${dotClass}" style="background:#44444c"></i>TSS <b class="${valueClass}">${sample.tss}</b></span>
       </div>
     </div>`
 }
@@ -381,23 +387,33 @@ function updateActiveSample(event: AxisPointerEvent) {
 </script>
 
 <template>
-  <section class="pmc" aria-labelledby="pmc-title">
-    <header class="pmc__header">
-      <h2 id="pmc-title">Performance management · 90 dagen</h2>
-      <div class="pmc__readout" aria-live="polite">
-        <span class="pmc__date">{{ activeSample.label }}</span>
-        <span class="pmc__ctl">CTL {{ Math.round(activeSample.ctl) }}</span>
-        <span class="pmc__atl">ATL {{ Math.round(activeSample.atl) }}</span>
-        <span class="pmc__tsb"
+  <section class="pb-2" aria-labelledby="pmc-title">
+    <header
+      class="flex flex-col items-start justify-between gap-x-8 gap-y-4 pb-2.5 md:flex-row md:items-baseline"
+    >
+      <h2
+        id="pmc-title"
+        class="m-0 font-data text-[10px] font-normal tracking-[0.26em] text-dim uppercase tabular-nums md:text-[10.5px]"
+      >
+        Performance management · 90 dagen
+      </h2>
+      <div
+        class="m-0 flex flex-wrap gap-x-4 gap-y-2.5 font-data text-[10px] font-normal tabular-nums md:gap-x-[26px] md:gap-y-4 md:text-[10.5px]"
+        aria-live="polite"
+      >
+        <span class="text-dim uppercase">{{ activeSample.label }}</span>
+        <span class="text-signal">CTL {{ Math.round(activeSample.ctl) }}</span>
+        <span class="text-[#8e8e99]">ATL {{ Math.round(activeSample.atl) }}</span>
+        <span class="text-ink-soft"
           >TSB {{ activeSample.tsb > 0 ? '+' : '' }}{{ activeSample.tsb }}</span
         >
-        <span class="pmc__tss">TSS {{ activeSample.tss }}</span>
+        <span class="text-dim uppercase">TSS {{ activeSample.tss }}</span>
       </div>
     </header>
 
-    <div class="pmc__scroller">
+    <div class="min-w-0 overflow-x-auto overflow-y-hidden">
       <VChart
-        class="pmc__chart"
+        class="h-[370px] w-full min-w-[880px]"
         :init-options="chartInitOptions"
         :option="chartOptions"
         :autoresize="chartAutoresize"
@@ -408,118 +424,3 @@ function updateActiveSample(event: AxisPointerEvent) {
     </div>
   </section>
 </template>
-
-<style scoped>
-.pmc {
-  padding-bottom: 8px;
-}
-
-.pmc__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px 32px;
-  padding-bottom: 10px;
-}
-
-.pmc__header h2,
-.pmc__readout {
-  margin: 0;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10.5px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.pmc__header h2 {
-  color: #55555e;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-}
-
-.pmc__readout {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 26px;
-}
-
-.pmc__date,
-.pmc__tss {
-  color: #55555e;
-  text-transform: uppercase;
-}
-
-.pmc__ctl {
-  color: #ff6b1a;
-}
-
-.pmc__atl {
-  color: #8e8e99;
-}
-
-.pmc__tsb {
-  color: #c9c9cf;
-}
-
-.pmc__scroller {
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.pmc__chart {
-  width: 100%;
-  min-width: 880px;
-  height: 370px;
-}
-
-:global(.pmc-tooltip__date) {
-  margin-bottom: 8px;
-  color: #6a6a73;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-:global(.pmc-tooltip__values) {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: 12px;
-}
-
-:global(.pmc-tooltip__values span) {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #6a6a73;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 10px;
-}
-
-:global(.pmc-tooltip__values i) {
-  width: 4px;
-  height: 4px;
-}
-
-:global(.pmc-tooltip__values b) {
-  color: #ededf0;
-  font-weight: 500;
-}
-
-@media (max-width: 760px) {
-  .pmc__header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .pmc__header h2,
-  .pmc__readout {
-    font-size: 10px;
-  }
-
-  .pmc__readout {
-    gap: 10px 16px;
-  }
-}
-</style>
