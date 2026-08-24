@@ -14,8 +14,8 @@ _Laatst bijgewerkt: 19 augustus 2026_
 | Token-exchange (code → access/refresh)      | ✅ zie `05-...md`            |
 | `connect.vue` op de echte flow              | ✅ zie `06-...md`            |
 | Supabase: project, tabel, RLS, migraties    | ✅ zie `07-...md`            |
-| Supabase-client in Nitro                    | 🔨 **hier gebleven**         |
-| Upsert in de callback                       | ⬜ nog niet begonnen         |
+| Supabase-client in Nitro                    | ✅ zie `08-...md`            |
+| Upsert in de callback                       | 🔨 **hier gebleven**         |
 | Auto-refresh vóór elke API-call             | ⬜ nog niet begonnen         |
 
 ## Wat er werkt
@@ -74,8 +74,7 @@ review. Pak die eerst, het zijn kleine dingen:
 
 ## Open tech debt
 
-- Opstart-validatie die faalt bij lege verplichte config (Nitro-plugin, "fail
-  fast") — nu klaagt `supabase.ts` pas als iemand de route aanroept
+- Geen typechecker geïnstalleerd: `nuxt typecheck` werkt niet (`vue-tsc` ontbreekt)
 - `server/api/auth/.gitkeep` mag weg
 - Vier hexes zonder token in `@theme` (`#f2f2f5`, `#ededf0`, `#33333b`, `#44444c`)
 - `connect.vue`: `md:min-w-[1320px]` geeft horizontale scroll tussen ~768–1320px

@@ -1,17 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@supabase/supabase-js'
-import type { H3Event } from 'h3'
 
-let client: SupabaseClient
+let client: SupabaseClient | undefined
 
-export function createSupabaseClient(event: H3Event) {
+export function useSupabaseClient() {
   const {
     supabase: { secretKey, projectUrl },
-  } = useRuntimeConfig(event)
-
-  if (!secretKey || !projectUrl) {
-    throw createError('Invalid credentials')
-  }
+  } = useRuntimeConfig()
 
   if (!client) {
     client = createClient(projectUrl, secretKey)
