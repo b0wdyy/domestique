@@ -146,7 +146,19 @@ function formatTooltip(params: unknown) {
     </div>`
 }
 
-const blockAreas = [
+// ECharts verwacht per gebied een tuple van precies twee randen (begin, eind).
+// Zonder dit type leidt TS een gewone array af en kan het de lengte niet bewijzen.
+type BlockArea = [
+  {
+    itemStyle: { color: string }
+    label: { color: string }
+    name: string
+    xAxis: string
+  },
+  { xAxis: string },
+]
+
+const blockAreas: BlockArea[] = [
   [
     {
       itemStyle: { color: 'rgba(162, 112, 55, .1)' },
@@ -216,7 +228,6 @@ const chartOptions = markRaw<EChartsOption>({
     textStyle: { color: '#c9c9cf', fontFamily: 'IBM Plex Mono', fontSize: 10 },
     transitionDuration: 0.12,
     trigger: 'axis',
-    triggerOn: 'mousemove|click',
   },
   xAxis: [
     {
@@ -319,7 +330,6 @@ const chartOptions = markRaw<EChartsOption>({
         label: {
           fontFamily: 'IBM Plex Mono',
           fontSize: 9,
-          letterSpacing: 2,
           padding: [2, 0, 0, 8],
           position: 'insideTopLeft',
         },

@@ -92,7 +92,7 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
 ## Tech debt
 
 - [x] Opstart-validatie voor verplichte runtimeConfig-waarden — `server/plugins/validate-config.ts` (zie `.learnings/08-...md`)
-- [ ] Geen typechecker geïnstalleerd: `nuxt typecheck` werkt niet (`pnpm add -D vue-tsc` + script in `package.json`)
+- [x] Typechecker: `vue-tsc` + `pnpm typecheck` — vond meteen drie fouten in `PmcChart` (zie `.learnings/08-...md`)
 - [ ] `server/api/auth/.gitkeep` verwijderen (map heeft nu echte inhoud)
 - [ ] Vier hexes zonder token in `@theme` (`#f2f2f5`, `#ededf0`, `#33333b`, `#44444c`) — tokens toevoegen of naar het dichtstbijzijnde bestaande token mappen (rest is gemigreerd in PR #1)
 - [ ] `connect.vue`: `md:min-w-[1320px]` geeft horizontale scroll tussen ~768px en ~1320px (tablet/split-screen/kleine laptop)

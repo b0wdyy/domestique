@@ -108,3 +108,32 @@ prima, zolang je weet dat je hem maakt.
 
 - `05-token-exchange.md` — de 4xx/5xx-redenering die hier terugkwam
 - `07-supabase-setup.md` — de client die deze util opzet
+
+---
+
+## Addendum: `pnpm typecheck` toegevoegd
+
+`nuxt typecheck` vereist een aparte checker (`vue-tsc`); die stond niet
+geïnstalleerd, dus er was tot nu toe **niets** dat types controleerde buiten je
+editor om. ESLint doet dat niet — die kijkt naar stijl en patronen, niet naar
+types.
+
+Bij de eerste run: drie fouten in `PmcChart.client.vue`, allemaal al maanden
+aanwezig.
+
+| Fout                                    | Oorzaak                                                                                                     | Oplossing                                |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `triggerOn: 'mousemove\|click'`         | ECharts' types missen deze waarde, terwijl het de **default** is                                            | regel geschrapt — de default deed het al |
+| `markArea.data` "requires 2 element(s)" | ECharts wil een tuple van precies twee randen; TS leidde een gewone array af en kon de lengte niet bewijzen | expliciet `type BlockArea = [..., ...]`  |
+| `letterSpacing` bestaat niet            | komt niet voor in ECharts' types **en niet in zrender's runtime**                                           | geschrapt — dode configuratie            |
+
+Twee dingen om te onthouden:
+
+1. **Fouten stapelen.** Pas nadat de eerste twee weg waren, kwam de derde
+   tevoorschijn — TypeScript stopt per expressie bij de eerste mismatch. "Nog
+   één fout te gaan" is nooit betrouwbaar; blijf draaien tot het schoon is.
+2. **Controleer of iets écht bestaat voordat je het cast of onderdrukt.** De
+   verleiding bij `letterSpacing` was een `@ts-expect-error` of een cast. Maar
+   grep in `node_modules` liet zien dat de eigenschap nergens voorkomt, ook niet
+   in de rendering-laag. Er viel dus niets te onderdrukken — het deed gewoon niks.
+   Een cast had de fout laten verdwijnen én de dode code laten staan.

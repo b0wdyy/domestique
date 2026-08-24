@@ -74,7 +74,6 @@ review. Pak die eerst, het zijn kleine dingen:
 
 ## Open tech debt
 
-- Geen typechecker geïnstalleerd: `nuxt typecheck` werkt niet (`vue-tsc` ontbreekt)
 - `server/api/auth/.gitkeep` mag weg
 - Vier hexes zonder token in `@theme` (`#f2f2f5`, `#ededf0`, `#33333b`, `#44444c`)
 - `connect.vue`: `md:min-w-[1320px]` geeft horizontale scroll tussen ~768–1320px
