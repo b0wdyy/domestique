@@ -1,5 +1,6 @@
 import { FetchError } from 'ofetch'
-import { upsertAthlete } from '~~/server/repositories/athlete.repository'
+import { upsertAthleteTokens } from '~~/server/repositories/athlete.repository'
+import { exchangeCode } from '~~/server/repositories/strava.repository'
 
 export default defineEventHandler(async (event) => {
   const { error, state, code, scope } = getQuery(event)
@@ -17,12 +18,12 @@ export default defineEventHandler(async (event) => {
     return await sendRedirect(event, '/connect')
   }
 
-  const {
-    strava: { clientId, clientSecret },
-  } = useRuntimeConfig(event)
-
   if (!code) {
     throw createError({ statusCode: 400, statusMessage: 'Code is required' })
+  }
+
+  if (typeof code !== 'string') {
+    throw createError({ statusCode: 400, statusMessage: 'Code must be a string' })
   }
 
   const scopeArray = typeof scope === 'string' ? scope.split(',') : []
@@ -32,17 +33,9 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const response = await $fetch<TokenResponse>('https://www.strava.com/oauth/token', {
-      method: 'POST',
-      body: {
-        code,
-        client_id: clientId,
-        client_secret: clientSecret,
-        grant_type: 'authorization_code',
-      },
-    })
+    const response = await exchangeCode(code)
 
-    await upsertAthlete(response)
+    await upsertAthleteTokens(response.athlete.id, response)
 
     return await sendRedirect(event, '/')
   } catch (err) {

@@ -29,3 +29,5 @@ export type TokenResponse = {
   access_token: string
   athlete: Athlete
 }
+
+export type RefreshTokenResponse = Omit<TokenResponse, 'athlete'>
