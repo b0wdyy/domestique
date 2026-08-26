@@ -1,4 +1,6 @@
-const TOKEN_URL = 'https://www.strava.com/oauth/token'
+const BASE_URL = 'https://www.strava.com'
+const BASE_URL_API = `${BASE_URL}/api/v3`
+const TOKEN_URL = `${BASE_URL}/oauth/token`
 
 export const exchangeCode = async (code: string): Promise<TokenResponse> => {
   const {
@@ -30,6 +32,16 @@ export const refreshTokens = async (refreshToken: string): Promise<RefreshTokenR
       client_secret: clientSecret,
       grant_type: 'refresh_token',
       refresh_token: refreshToken,
+    },
+  })
+
+  return response
+}
+
+export const getActivities = async (accessToken: string) => {
+  const response = await $fetch(`${BASE_URL_API}/athlete/activities`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
     },
   })
 
