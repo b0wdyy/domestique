@@ -42,8 +42,13 @@ Nuxt 3/4 · Nitro server routes (OAuth/tokens) · Supabase (tokens + activity ca
   - [x] Migraties in de repo (`supabase/migrations/`), CLI gelinkt
   - [x] Keuze `@supabase/supabase-js` boven `@nuxtjs/supabase` (zie `.learnings/07-...md`)
   - [x] `server/utils/supabase.ts` afgerond + fail-fast-plugin (zie `.learnings/08-...md`)
-  - [x] `upsertAthlete`-repository + upsert in de callback (zie `.learnings/09-...md`)
-  - [ ] Auto-refresh-helper met `expires_at`-check ← **hier gebleven**
+  - [x] `upsertAthleteTokens` + `getAthleteTokens` in de repository, `exchangeCode`/`refreshTokens` in `strava.repository` (zie `.learnings/09-...md`)
+  - [x] `getValidAccessToken`-service met 5 min marge vóór `expires_at`
+  - [ ] Verifiëren via `/api/activities` (refresh-tak én geldig-tak) + foutpad (koppeling ingetrokken → 4xx)
+- [ ] Sessie: koppelen ≠ inloggen — de server moet weten welke atleet in de browser zit ← **hier gebleven**
+  - [ ] h3 `useSession` (versleutelde cookie, `password` in `runtimeConfig`, fail-fast)
+  - [ ] Sessie zetten in de callback na de upsert
+  - [ ] `requireAthleteId(event)` in `server/utils/` → 401 zonder sessie; gebruiken in `/api/activities`
 
 ## Epic 2 — Data ophalen & opslaan
 

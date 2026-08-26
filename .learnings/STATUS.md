@@ -1,6 +1,6 @@
 # Waar we gebleven zijn
 
-_Laatst bijgewerkt: 24 augustus 2026_
+_Laatst bijgewerkt: 25 augustus 2026_
 
 ## Actief: Epic 1 — Fundament & Auth
 
@@ -16,38 +16,76 @@ _Laatst bijgewerkt: 24 augustus 2026_
 | Supabase: project, tabel, RLS, migraties    | ✅ zie `07-...md`            |
 | Fail-fast config + Supabase-client          | ✅ zie `08-...md`            |
 | Tokens opslaan (repository + upsert)        | ✅ zie `09-...md`            |
-| **Auto-refresh vóór elke API-call**         | 🔨 **hier gebleven**         |
-
-**De hele OAuth-keten werkt end-to-end en is geverifieerd**, inclusief het
-foutpad. Alleen de auto-refresh ontbreekt nog, dan is Epic 1 klaar.
+| Auto-refresh: service + Strava-repository   | ✅ gebouwd, zie `11-...md`   |
+| Auto-refresh **verifiëren** + foutpad       | ⏸️ wacht op de sessie        |
+| **Sessie (koppelen ≠ inloggen)**            | 🔨 **hier gebleven**         |
 
 ## Wat er werkt
 
-- `/connect` → Strava-consent → callback (state-validatie, cancel, scope-check,
-  token-exchange) → upsert in `athlete_tokens` → redirect naar `/`.
-- `server/repositories/athlete.repository.ts` doet de upsert en gooit bij een
-  fout; de route vertaalt dat naar een 500 met de details in het serverlog.
-- `server/plugins/validate-config.ts` stopt het opstarten bij ontbrekende
-  `NUXT_*`-waarden, met exit-code 1 in productie.
-- Tabel `athlete_tokens`: RLS aan, nul policies, GRANTs ingetrokken voor
-  `anon`/`authenticated`. Beide lagen zijn in de praktijk aangeslagen.
-- Migraties in `supabase/migrations/`, beide gepusht.
-- `pnpm lint`, `pnpm typecheck`, `pnpm build` allemaal groen.
+- `/connect` → Strava-consent → callback → `exchangeCode` → upsert → redirect.
+- Lagen: route → service → repository → Strava/Supabase. Pijlen één kant op.
+  - `server/repositories/strava.repository.ts`: `exchangeCode`, `refreshTokens`,
+    `getActivities`, één `BASE_URL`
+  - `server/repositories/athlete.repository.ts`: `getAthleteTokens` (maybeSingle),
+    `upsertAthleteTokens(athleteId, tokens)`
+  - `server/services/athlete.service.ts`: `getValidAccessToken(athleteId)`,
+    5 min marge, gooit als er geen rij is
+- Gecommit als `cf93b14`. **Niet gecommit (werk in uitvoering):**
+  `BASE_URL_API` + `getActivities` in `strava.repository.ts`, en een eerste
+  `server/api/activities/index.get.ts` die `athleteId` uit de query haalt.
+- `pnpm lint` en `pnpm typecheck` groen. `getValidAccessToken` is **nog door
+  niemand aangeroepen** — hij werkt op papier.
 
-## Volgende stap — auto-refresh
+## Volgende stap — sessie, dan verifiëren
 
-**Doel:** vóór elke Strava-API-call een geldig access token hebben.
+Besloten: sessie eerst, want `/api/activities` heeft hem toch nodig.
 
-1. Waar hoort die logica? Je hebt nu route → repository. Is dit het moment voor
-   een `services`-laag, of hoort het in de repository?
-2. Wanneer is een token "bijna verlopen"? Ververs je precies op `expires_at`,
-   of neem je marge? Bedenk wat er misgaat als je call er 30 seconden over doet.
-3. De refresh zelf: `grant_type: 'refresh_token'` bij hetzelfde token-endpoint
-   (zie `05-...md`). Wat krijg je terug, en wat moet je opslaan?
-4. **Let op:** Strava geeft je bestaande access token terug als dat nog geldig
-   is. "Net opgehaald" betekent dus niet "nog zes uur geldig" — zie `09-...md`.
-5. Test ook hier het foutpad: wat als de refresh mislukt omdat de gebruiker de
-   koppeling bij Strava heeft ingetrokken? Dat is een 4xx, geen serverfout.
+**Open vragen die je nog moest beantwoorden (kort):**
+
+1. Waarom is een kale `athlete_id=12345`-cookie niet genoeg — wat moet de
+   server kunnen controleren?
+2. Wat doet h3's `useSession(event, { password })` daaraan, en waar komt
+   `password` vandaan? (Docs: h3 → Session. Let op de minimale lengte, en
+   denk `08-...md`: fail-fast.)
+
+**Daarna bouwen, in deze volgorde:**
+
+1. `password` in `runtimeConfig` + `.env` (`NUXT_SESSION_PASSWORD`), fail-fast
+2. In de callback, ná de upsert: sessie zetten met `{ athleteId }`
+3. `server/utils/requireAthleteId.ts`: sessie lezen, geen atleet → 401.
+   Ontvangt een `event` → HTTP-laag, dus `server/utils/`, niet de service.
+   Nieuw bestand buiten `app/` → `pnpm types`.
+4. `server/api/activities/index.get.ts`: `requireAthleteId` →
+   `getValidAccessToken` → `getActivities` → teruggeven
+5. **Verifiëren.** Schrijf eerst op wat je verwacht in `athlete_tokens`:
+   - call 1: token van 24 aug is verlopen → refresh → `expires_at` ~6 u
+     vooruit, `updated_at` verschoven
+   - call 2: geen refresh → `updated_at` **ongewijzigd**
+6. Foutpad: refresh mislukt (koppeling ingetrokken bij Strava → 4xx). Waar
+   vang je dat, en wat krijgt de gebruiker? Dat is geen 500.
+
+**Let op in de WIP-route `activities/index.get.ts`:** hij checkt
+`typeof athleteId !== 'number'` op een query-parameter. Wat is het type van
+álles wat uit `getQuery` komt? Probeer hem eens met `?athleteId=123` en kijk
+welke status je krijgt. (Wordt sowieso vervangen door `requireAthleteId`.)
+
+**Review-opmerkingen (achtergrond-reviewer, om te wegen — niet per se doen):**
+
+- Twee gelijktijdige requests vlak voor `expires_at` doen allebei een refresh
+  en schrijven allebei; de laatste kan een ouder token wegschrijven. Voor
+  Single Player nauwelijks relevant, en Strava zegt dat oud én nieuw token
+  allebei geldig blijven — noteren, niet nu oplossen.
+- In de callback krijgen `error`/verkeerde scopes een redirect naar
+  `/connect`, maar een mislukte `exchangeCode` (bv. hergebruikte `code` na een
+  reload) een kale error-pagina. Inconsistent voor de gebruiker; pak dit mee
+  bij het foutpad (stap 6).
+- `getActivities` is ongetypeerd en zonder paginering (`page`/`per_page`).
+  Hoort bij Epic 2, niet bij de verificatie.
+
+**Kleine losse eindjes:**
+
+- `BASE_URL_API` afleiden van `BASE_URL` (staat nu twee keer `www.strava.com`)
+- Check of de OAuth-endpoints óók naar `api-v3.strava.com` verhuizen in 2027
 
 ## ⚠️ Weten voor je begint
 
